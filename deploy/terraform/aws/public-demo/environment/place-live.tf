@@ -34,8 +34,9 @@
 # that embed it show a broken image until they fall back.
 
 locals {
-  place_live      = local.place && var.place_live_cdn
-  place_live_host = "live.${local.place_host}"
+  place_live             = local.place && var.place_live_cdn
+  place_live_host        = "live.${local.place_host}"
+  place_live_public_host = try(var.place_public_alias.live_alias, false) ? "live.${var.place_public_alias.hostname}" : local.place_live_host
 }
 
 resource "aws_acm_certificate" "place_live" {
@@ -142,7 +143,7 @@ resource "aws_cloudfront_distribution" "place_live" {
 
   enabled         = true
   comment         = "${local.name} live canvas image (origin: ${local.place_host}/api/v1/canvas.svg)"
-  aliases         = [local.place_live_host]
+  aliases         = try(var.place_public_alias.live_alias, false) ? [local.place_live_host, "live.${var.place_public_alias.hostname}"] : [local.place_live_host]
   price_class     = "PriceClass_100"
   is_ipv6_enabled = true
   http_version    = "http2and3"
@@ -202,7 +203,7 @@ resource "aws_cloudfront_distribution" "place_live" {
   }
 
   viewer_certificate {
-    acm_certificate_arn      = aws_acm_certificate_validation.place_live[0].certificate_arn
+    acm_certificate_arn      = local.place_alias_attached && local.place_alias_live_certificate ? aws_acm_certificate_validation.place_live_public_alias[0].certificate_arn : aws_acm_certificate_validation.place_live[0].certificate_arn
     ssl_support_method       = "sni-only"
     minimum_protocol_version = "TLSv1.2_2021"
   }

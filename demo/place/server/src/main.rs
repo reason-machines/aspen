@@ -112,6 +112,7 @@ fn config() -> Result<PlaceConfig, String> {
     let mut c = PlaceConfig::new(
         var("PLACE_CLONE_URL").unwrap_or_else(|| format!("https://place.{domain}/canvas.git")),
     );
+    c.previous_page_origin = var("PLACE_PREVIOUS_PAGE_ORIGIN");
     c.mirror_url = var("PLACE_MIRROR_URL");
     // Above any earlier task's feed (PlaceConfig::first_seq): a backstop for
     // clients that send no `instance` with their cursor.

@@ -66,6 +66,20 @@ async function boot(): Promise<void> {
       `The canvas could not load: ${err instanceof Error ? err.message : String(err)}. Reload to try again.`;
     return;
   }
+  // A painter's session token stays in sessionStorage on its original origin.
+  // Only move a fresh page; API, Git, and in-flight work never follow this navigation.
+  if (config.previousPageOrigin === window.location.origin && !loadSession()) {
+    const target = new URL(config.cloneUrl);
+    const url = new URL(window.location.href);
+    if (target.protocol === 'https:' && target.origin !== url.origin && !url.username && !url.password) {
+      const destination = new URL(target.origin);
+      destination.pathname = url.pathname;
+      destination.search = url.search;
+      destination.hash = url.hash;
+      window.location.replace(destination.href);
+      return;
+    }
+  }
   const app = new App(client, config);
   await app.start();
 }
@@ -187,7 +201,7 @@ class App {
   private async ensureSession(): Promise<Session | null> {
     if (this.session) return this.session;
     const saved = loadSession();
-    if (saved && Date.parse(saved.expiresAt) > Date.now()) {
+    if (saved) {
       try {
         const q = await this.client.quota(saved.token);
         this.setSession({ ...saved, quota: q });
@@ -835,7 +849,10 @@ function loadSession(): Pick<Session, 'branch' | 'token' | 'expiresAt'> | null {
     const raw = sessionStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const v = JSON.parse(raw) as Record<string, unknown>;
-    return typeof v.branch === 'string' && typeof v.token === 'string' && typeof v.expiresAt === 'string'
+    return typeof v.branch === 'string' &&
+      typeof v.token === 'string' &&
+      typeof v.expiresAt === 'string' &&
+      Date.parse(v.expiresAt) > Date.now()
       ? { branch: v.branch, token: v.token, expiresAt: v.expiresAt }
       : null;
   } catch {
