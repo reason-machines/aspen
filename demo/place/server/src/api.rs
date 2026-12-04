@@ -214,6 +214,7 @@ async fn config<M, B>(State(place): State<Arc<Place<M, B>>>) -> Response {
         StatusCode::OK,
         &json!({
             "cloneUrl": c.clone_url,
+            "previousPageOrigin": c.previous_page_origin,
             "dashboardUrl": c.dashboard_url,
             "canvas": { "width": c.rules.width, "height": c.rules.height, "palette": c.rules.palette },
             "limits": {

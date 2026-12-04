@@ -29,7 +29,8 @@ locals {
 
   place_database_user = "place"
 
-  place_url = "https://${local.place_host}"
+  place_public_host = try(var.place_public_alias.advertise, false) ? var.place_public_alias.hostname : local.place_host
+  place_url         = "https://${local.place_public_host}"
 
   place_environment = merge({
     PLACE_LISTEN             = "0.0.0.0:${var.place_port}"
@@ -48,7 +49,9 @@ locals {
     # where the process cannot see the task's limit (Fargate sets it on a
     # parent cgroup).
     PLACE_MEMORY_HIGH_WATER_BYTES = tostring(floor(local.place_memory * 1048576 / 100) * 80)
-  }, var.place_environment)
+    }, try(var.place_public_alias.advertise, false) ? {
+    PLACE_PREVIOUS_PAGE_ORIGIN = "https://${local.place_host}"
+  } : {}, var.place_environment)
 }
 
 # ---------------------------------------------------------------------------
@@ -491,7 +494,7 @@ resource "aws_lb_listener_rule" "place" {
 
   condition {
     host_header {
-      values = [local.place_host]
+      values = local.place_alias_attached ? [local.place_host, var.place_public_alias.hostname] : [local.place_host]
     }
   }
 

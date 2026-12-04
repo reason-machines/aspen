@@ -25,7 +25,7 @@ output "place_url" {
 
 output "place_live_canvas_url" {
   description = "The canvas image through its CDN (live.<place host>), for pages that poll it, or null without place or place_live_cdn."
-  value       = local.place_live ? "https://${local.place_live_host}/api/v1/canvas.svg" : null
+  value       = local.place_live ? "https://${local.place_live_public_host}/api/v1/canvas.svg" : null
 }
 
 output "place_clone_url" {

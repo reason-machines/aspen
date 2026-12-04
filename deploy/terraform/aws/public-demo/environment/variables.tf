@@ -161,6 +161,29 @@ variable "place_image" {
   }
 }
 
+# The alias zone may be held by another account. Its owner publishes our validation records
+# before attaching certificates, then switches service DNS after native testing.
+variable "place_public_alias" {
+  type = object({
+    hostname                 = string
+    attach_certificates      = optional(bool, false)
+    advertise                = optional(bool, false)
+    live_alias               = optional(bool, false)
+    prepare_live_certificate = optional(bool, false)
+  })
+  default     = null
+  description = "Additional native Place hostname. Publish the certificate validation records before attaching certificates. Advertise its clone URL only after DNS is live, and enable its live alias after transfer."
+
+  validation {
+    condition = var.place_public_alias == null ? true : (
+      can(regex("^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$", var.place_public_alias.hostname)) &&
+      !contains([coalesce(var.place_hostname, "place.${var.base_domain}"), "git.${var.base_domain}", "cdn.git.${var.base_domain}", "ssh.git.${var.base_domain}"], var.place_public_alias.hostname) &&
+      (!(var.place_public_alias.live_alias || var.place_public_alias.advertise) || var.place_public_alias.attach_certificates)
+    )
+    error_message = "Use a distinct Place hostname; attach its certificates before advertising it or enabling the live alias."
+  }
+}
+
 variable "place_hostname" {
   description = "Hostname of the place page, its API and canvas.git. Null means place.<base_domain>. It may be base_domain itself (the demo serves place at the delegated zone's apex, with Aspen at git.<base_domain>) or any name under it, and must differ from Aspen's hostnames."
   type        = string

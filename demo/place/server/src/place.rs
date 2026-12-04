@@ -107,6 +107,8 @@ pub struct PlaceConfig {
     pub keep_areas: Vec<(u32, u32, u32, u32)>,
     /// What `GET /config` tells people to `git clone`.
     pub clone_url: String,
+    /// Old public page origin during a same-canvas domain migration.
+    pub previous_page_origin: Option<String>,
     /// The live dashboard, if there is one.
     pub dashboard_url: Option<String>,
     /// Where `main` is mirrored read-only, if anywhere (named in the
@@ -199,6 +201,7 @@ impl PlaceConfig {
             ambient_sprite_pause: Duration::from_secs(1800),
             keep_areas: Vec::new(),
             clone_url: clone_url.into(),
+            previous_page_origin: None,
             dashboard_url: None,
             mirror_url: None,
             ambient_agents: 6,

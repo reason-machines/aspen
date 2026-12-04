@@ -20,6 +20,8 @@ export interface Limits {
 export interface Config {
   /** What visitors pass to `git clone`, e.g. `https://place.example.com/canvas.git`. */
   cloneUrl: string;
+  /** Old page origin, only while this existing canvas is moving to its advertised HTTPS clone host. */
+  previousPageOrigin?: string | null;
   /** The live dashboard, or null when there is none yet. */
   dashboardUrl: string | null;
   canvas: { width: number; height: number; palette: PaletteEntry[] };
